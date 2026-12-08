@@ -12,24 +12,73 @@
   <meta property="og:description" content="Six Flutter apps built end to end, from UI and state management to Firebase and REST APIs.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <style>
     html, body { margin: 0; padding: 0; background: #06070a; color: #f1f2f6; }
     #loading {
-      position: fixed; inset: 0; display: flex; align-items: center;
-      justify-content: center; background: #06070a; z-index: 9;
+      position: fixed; inset: 0; z-index: 9;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; padding: 24px; text-align: center;
+      background: #06070a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #6f7686;
     }
-    #loading.hidden { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+    #loading .name {
+      font-size: 13px; letter-spacing: .18em; text-transform: uppercase;
+      color: #6f7686;
+    }
+    #loading .bar {
+      width: 180px; height: 2px; background: #171a22; overflow: hidden; border-radius: 2px;
+    }
+    #loading .bar span {
+      display: block; width: 40%; height: 100%; background: #c7f24e;
+      animation: slide 1.4s ease-in-out infinite;
+    }
+    @keyframes slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
+    #loading .msg {
+      font-size: 12px; line-height: 1.6; color: #6f7686; max-width: 300px;
+      min-height: 38px;
+    }
+    #loading .fallback {
+      display: none; font-size: 12px; color: #9aa1b1; max-width: 320px; line-height: 1.7;
+    }
+    #loading .fallback a { color: #c7f24e; text-decoration: none; border-bottom: 1px solid rgba(199,242,78,.35); }
+    #loading.hidden { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div id="loading">Ahmed Atef Basha</div>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="name">Ahmed Atef Basha</div>
+    <div class="bar"><span></span></div>
+    <div class="msg" id="msg">Loading the Flutter app…</div>
+    <div class="fallback" id="fallback">
+      Still loading. This page downloads the Flutter engine, which takes a while on a slow connection.<br>
+      <a href="https://ahmed-atef-basha.surge.sh">Open the faster HTML version →</a>
+    </div>
+  </div>
   <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('loading');
-      if (el) { el.classList.add('hidden'); setTimeout(function () { el.remove(); }, 600); }
-    });
+    (function () {
+      var start = Date.now();
+      var msg = document.getElementById('msg');
+      var fallback = document.getElementById('fallback');
+      var timer = setInterval(function () {
+        var s = Math.round((Date.now() - start) / 1000);
+        if (s >= 6) msg.textContent = 'Still loading… ' + s + 's. About 1.5 MB to download.';
+        if (s >= 12) fallback.style.display = 'block';
+      }, 1000);
+      function done() {
+        clearInterval(timer);
+        var el = document.getElementById('loading');
+        if (el) { el.classList.add('hidden'); setTimeout(function () { el.remove(); }, 500); }
+      }
+      window.addEventListener('flutter-first-frame', done);
+      // If the engine never starts, never leave the visitor staring at a dead screen.
+      setTimeout(function () {
+        if (document.getElementById('loading')) fallback.style.display = 'block';
+      }, 12000);
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
